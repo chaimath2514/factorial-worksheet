@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เครื่องมือสร้างใบงานคณิตศาสตร์ เรื่อง แฟกทอเรียล</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<style>
+:root {
+  --primary: #6366f1;
+  --dark: #3730a3;
+  --secondary: #ec4899;
+  --accent: #f59e0b;
+  --green: #059669;
+  --green-bg: #ecfdf5;
+  --paper1: #eef2ff;
+  --paper2: #fdf2f8;
+  --border: #c7d2fe;
+  --card: #e2e8f0;
+  --ink: #1e293b;
+  --muted: #64748b;
+}
+[data-theme="2"] {
+  --primary: #0284c7;
+  --dark: #075985;
+  --secondary: #38bdf8;
+  --accent: #0ea5e9;
+  --paper1: #f0f9ff;
+  --paper2: #e0f2fe;
+  --border: #bae6fd;
+  --card: #dbeafe;
+}
+[data-theme="3"] {
+  --primary: #059669;
+  --dark: #065f46;
+  --secondary: #34d399;
+  --accent: #d97706;
+  --paper1: #ecfdf5;
+  --paper2: #f0fdf4;
+  --border: #a7f3d0;
+  --card: #d1fae5;
+}
+[data-theme="4"] {
+  --primary: #ea580c;
+  --dark: #9a3412;
+  --secondary: #fb923c;
+  --accent: #eab308;
+  --paper1: #fff7ed;
+  --paper2: #fefce8;
+  --border: #fed7aa;
+  --card: #ffedd5;
+}
+[data-theme="5"] {
+  --primary: #334155;
+  --dark: #0f172a;
+  --secondary: #64748b;
+  --accent: #475569;
+  --paper1: #f8fafc;
+  --paper2: #f1f5f9;
+  --border: #cbd5e1;
+  --card: #e2e8f0;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px;
+  background: radial-gradient(circle at top left, #e0e7ff 0%, #f8fafc 45%, #fce7f3 100%);
+  min-height: 100vh;
+  font-family: 'Kanit', sans-serif;
+  color: var(--ink);
+}
+
+.app {
+  max-width: 1440px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 350px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+/* Control Panel */
+.panel {
+  position: sticky;
+  top: 20px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 24px;
+  box-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.12);
+  padding: 24px;
+}
+
+.brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--paper1);
+  color: var(--dark);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.panel h1 {
+  font-size: 23px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--dark);
+  letter-spacing: -0.01em;
+}
+
+.sub {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 4px 0 18px;
+}
+
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, var(--border), transparent);
+  margin: 14px 0;
+}
+
+.field { margin: 12px 0; }
+.field label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13.5px;
+  font-weight: 500;
+  margin-bottom: 5px;
+  color: #334155;
+}
+
+.field select,
+.field input[type="number"],
+.field input[type="text"] {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 11px;
+  font: 400 14px 'Kanit', sans-serif;
+  background: #ffffff;
+  color: #1e293b;
+  transition: all 0.2s ease;
+}
+
+.field select:focus,
+.field input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.hint {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.45;
+  margin-top: 4px;
+}
+
+/* Theme Selector */
+.theme-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+}
+.theme-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 11px;
+  padding: 7px 4px;
+  background: white;
+  cursor: pointer;
+  font: 400 11.5px 'Kanit', sans-serif;
+  color: #475569;
+  transition: all 0.15s ease;
+}
+.theme-btn .dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.6);
+}
+.theme-btn.active {
+  border-color: var(--primary);
+  background: var(--paper1);
+  color: var(--dark);
+  font-weight: 600;
+}
+
+/* Action Buttons */
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: 18px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 12px;
+  padding: 11px 12px;
+  color: white;
+  font: 500 14px 'Kanit', sans-serif;
+  cursor: pointer;
+  box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.2);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn-full { grid-column: 1 / -1; }
+.generate { background: linear-gradient(135deg, var(--primary), var(--dark)); }
+.answers { background: linear-gradient(135deg, #10b981, #059669); }
+.print { background: linear-gradient(135deg, #f43f5e, #e11d48); }
+.jpg { background: linear-gradient(135deg, #0ea5e9, #2563eb); }
+
+.note {
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  margin-top: 16px;
+  padding: 10px 12px;
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+/* Preview Area */
+.preview {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 24px;
+  box-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.08);
+  padding: 20px 24px 30px;
+}
+
+.preview-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.preview-head h2 {
+  font-size: 17px;
+  font-weight: 600;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.preview-pill {
+  background: white;
+  border: 1px solid #e2e8f0;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  color: #475569;
+  font-weight: 500;
+}
+
+/* A4 Sheet Styling */
+.sheet {
+  position: relative;
+  background: #ffffff;
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto 28px;
+  padding: 36px 40px 30px;
+  min-height: 1120px;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.12);
+  display: flex;
+  flex-direction: column;
+}
+.sheet:not(:first-child) {
+  break-before: page;
+  page-break-before: always;
+}
+
+/* Decorative Top Banner */
+.sheet-banner {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(125deg, var(--paper1) 0%, #ffffff 52%, var(--paper2) 100%);
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 18px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.sheet-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--primary) 1px, transparent 1px);
+  background-size: 16px 16px;
+  opacity: 0.08;
+  pointer-events: none;
+}
+.banner-left { position: relative; z-index: 1; }
+.subject-tag {
+  display: inline-block;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 3px 11px;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+  margin-bottom: 6px;
+}
+.sheet-banner h1 {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--dark);
+  margin: 0;
+  line-height: 1.25;
+}
+.sheet-subtitle {
+  font-size: 13.5px;
+  color: #475569;
+  margin: 3px 0 0;
+}
+
+.banner-right {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.set-badge {
+  background: #ffffff;
+  border: 1.5px solid var(--primary);
+  color: var(--dark);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 5px 13px;
+  border-radius: 11px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+}
+.level-badge {
+  font-size: 11.5px;
+  color: var(--muted);
+  background: rgba(255,255,255,0.85);
+  border: 1px solid var(--border);
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+/* Student Info Box */
+.student-bar {
+  display: grid;
+  grid-template-columns: 2.1fr 1.1fr 0.9fr;
+  gap: 10px;
+  margin: 14px 0 12px;
+}
+.info-box {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 11px;
+  padding: 8px 12px;
+  font-size: 13.5px;
+  color: #334155;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.info-box strong {
+  color: var(--dark);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.dotted-line {
+  flex: 1;
+  border-bottom: 1.5px dotted #94a3b8;
+  height: 16px;
+}
+.score-box {
+  background: var(--paper1);
+  border: 1.5px solid var(--border);
+  justify-content: center;
+  font-weight: 600;
+  color: var(--dark);
+}
+
+/* Instruction Callout */
+.instruction {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #ffffff;
+  border: 1.5px solid var(--border);
+  border-left: 5px solid var(--primary);
+  padding: 9px 14px;
+  border-radius: 11px;
+  font-size: 13.5px;
+  color: #334155;
+  margin-bottom: 16px;
+}
+.instruction-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--paper1);
+  color: var(--primary);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+/* Questions Grid */
+.questions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px 16px;
+  flex: 1;
+  align-content: start;
+}
+
+.q {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #ffffff;
+  border: 1.5px solid var(--card);
+  border-radius: 14px;
+  padding: 11px 14px;
+  min-height: 76px;
+  break-inside: avoid;
+  transition: border-color 0.2s ease;
+}
+.q-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.num {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, var(--primary), var(--dark));
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-size: 13.5px;
+  font-weight: 600;
+  flex-shrink: 0;
+  box-shadow: 0 3px 8px -2px color-mix(in srgb, var(--primary) 45%, transparent);
+}
+.expr {
+  font-family: 'Sarabun', 'Kanit', sans-serif;
+  font-size: 18.5px;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: 0.01em;
+}
+
+/* Answer / Workspace Area */
+.q-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed #e2e8f0;
+}
+.ans-label {
+  font-size: 12.5px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.blank {
+  min-width: 110px;
+  height: 24px;
+  border-bottom: 1.5px dotted #94a3b8;
+  text-align: center;
+  font-family: 'Sarabun', 'Kanit', sans-serif;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--green);
+  padding: 0 8px;
+}
+
+/* Show-Work Mode (2 lines workspace) */
+.questions.work-mode .q {
+  min-height: 118px;
+}
+.work-lines {
+  display: none;
+  margin-top: 8px;
+}
+.questions.work-mode .work-lines {
+  display: block;
+}
+.work-line {
+  height: 22px;
+  border-bottom: 1px dashed #cbd5e1;
+  font-family: 'Sarabun', 'Kanit', sans-serif;
+  font-size: 13px;
+  color: #047857;
+  padding-left: 4px;
+  display: flex;
+  align-items: center;
+}
+
+/* Revealed Answer State */
+.show-answers .blank {
+  border-bottom: 0;
+  background: var(--green-bg);
+  border: 1px solid #a7f3d0;
+  border-radius: 7px;
+  height: auto;
+  min-height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Footer */
+.sheet-footer {
+  margin-top: 20px;
+  padding-top: 10px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+.formula-hint {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 3px 10px;
+  border-radius: 6px;
+  color: #64748b;
+}
+
+.saving {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+  z-index: 50;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+@media (max-width: 960px) {
+  body { padding: 14px; }
+  .app { grid-template-columns: 1fr; }
+  .panel { position: static; }
+  .sheet { padding: 24px 20px; min-height: 0; }
+}
+@media (max-width: 600px) {
+  .sheet-banner { flex-direction: column; align-items: flex-start; }
+  .banner-right { align-items: flex-start; flex-direction: row; }
+  .student-bar { grid-template-columns: 1fr; }
+  .questions { grid-template-columns: 1fr; }
+}
+@media print {
+  body { padding: 0; background: #ffffff; }
+  .app { display: block; max-width: none; }
+  .panel, .preview-head { display: none !important; }
+  .preview { padding: 0; border: 0; box-shadow: none; background: #ffffff; border-radius: 0; }
+  .sheet {
+    border: 0;
+    box-shadow: none;
+    border-radius: 0;
+    max-width: none;
+    min-height: 278mm;
+    padding: 8mm 10mm;
+    margin: 0;
+    break-after: page;
+    page-break-after: always;
+  }
+  .sheet:last-child { break-after: auto; page-break-after: auto; }
+  .q { break-inside: avoid; }
+  @page { size: A4; margin: 6mm; }
+}
+</style>
+</head>
+<body data-theme="1">
+
+<div class="app">
+  <aside class="panel">
+    <div class="brand-badge">✦ Smart Math Worksheet</div>
+    <h1>สร้างใบงานแฟกทอเรียล</h1>
+    <p class="sub">ปรับแต่งโจทย์ รูปแบบพื้นที่ทำ และส่งออก A4 ได้ทันที</p>
+
+    <div class="field">
+      <label for="schoolName">ชื่อรายวิชา / หัวข้อย่อย</label>
+      <input id="schoolName" type="text" value="คณิตศาสตร์เพิ่มเติม • หลักการนับเบื้องต้น" placeholder="ระบุชื่อรายวิชาหรือระดับชั้น">
+    </div>
+
+    <div class="field">
+      <label for="mode">รูปแบบโจทย์</label>
+      <select id="mode">
+        <option value="evaluate">การหาค่าแฟกทอเรียล เช่น 5!</option>
+        <option value="add">การบวกแฟกทอเรียล เช่น 3! + 2!</option>
+        <option value="subtract">การลบแฟกทอเรียล เช่น 4! − 3!</option>
+        <option value="multiply">การคูณแฟกทอเรียล เช่น 3! × 2!</option>
+        <option value="divide">การหารแฟกทอเรียล เช่น 5! ÷ 3!</option>
+        <option value="expand">การเขียนแฟกทอเรียลในรูปผลคูณ</option>
+        <option value="simplify">การจัดรูปแฟกทอเรียล เช่น (6!) ÷ (4!)</option>
+        <option value="multi">โจทย์หลายขั้นในข้อเดียว</option>
+        <option value="mixed" selected>แบบผสม (บวก ลบ คูณ หาร และหลายขั้น)</option>
+      </select>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="count">จำนวนข้อ / แผ่น</label>
+        <input id="count" type="number" min="1" max="40" value="10">
+      </div>
+      <div class="field">
+        <label for="sheetCount">จำนวนชุด (แผ่น)</label>
+        <input id="sheetCount" type="number" min="1" max="30" value="1">
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="maxN">ค่า n สูงสุด</label>
+        <select id="maxN">
+          <option value="3">0! ถึง 3!</option>
+          <option value="5">0! ถึง 5!</option>
+          <option value="7" selected>0! ถึง 7!</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="level">ระดับความยาก</label>
+        <select id="level">
+          <option value="easy">ง่าย</option>
+          <option value="medium" selected>ปานกลาง</option>
+          <option value="hard">ยาก</option>
+        </select>
+      </div>
+    </div>
+    <div class="hint" id="levelHint">ปานกลาง: ผสมการคำนวณพื้นฐานและโจทย์ 2 ขั้นตอน</div>
+
+    <div class="field">
+      <label for="layoutStyle">รูปแบบพื้นที่ตอบของนักเรียน</label>
+      <select id="layoutStyle">
+        <option value="compact" selected>ช่องเติมคำตอบ (กะทัดรัด)</option>
+        <option value="work">มีบรรทัดแสดงวิธีทำ + ช่องตอบ</option>
+      </select>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="field">
+      <label>ธีมสีใบงาน</label>
+      <div class="theme-row">
+        <button type="button" data-t="1" class="theme-btn active"><span class="dot" style="background:#6366f1"></span>ม่วง</button>
+        <button type="button" data-t="2" class="theme-btn"><span class="dot" style="background:#0284c7"></span>ฟ้า</button>
+        <button type="button" data-t="3" class="theme-btn"><span class="dot" style="background:#059669"></span>เขียว</button>
+        <button type="button" data-t="4" class="theme-btn"><span class="dot" style="background:#ea580c"></span>ส้ม</button>
+        <button type="button" data-t="5" class="theme-btn"><span class="dot" style="background:#334155"></span>เทา</button>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn generate btn-full" id="new">⟳ สุ่มโจทย์ชุดใหม่</button>
+      <button type="button" class="btn answers btn-full" id="toggle">✓ แสดงเฉลย</button>
+      <button type="button" class="btn print" id="pdf">▣ พิมพ์ / PDF</button>
+      <button type="button" class="btn jpg" id="image">▧ บันทึก JPG</button>
+    </div>
+
+    <div class="note">
+      <strong>นิยามที่ใช้:</strong> 0! = 1 และ n! = n × (n−1) × … × 1 โดยสุ่มไม่ซ้ำข้อในชุดเดียวกัน จัดลำดับการลบไม่ให้ติดลบ และการหารลงตัวเสมอ
+    </div>
+  </aside>
+
+  <main class="preview">
+    <div class="preview-head">
+      <h2>📄 ตัวอย่างใบงานขนาด A4</h2>
+      <span class="preview-pill" id="total">1 แผ่น • 10 ข้อต่อแผ่น</span>
+    </div>
+    <div id="sheets"></div>
+  </main>
+</div>
+
+<div class="saving" id="saving">กำลังสร้างไฟล์ภาพความละเอียดสูง กรุณารอสักครู่…</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+let worksheets = [], answersVisible = false;
+
+const fact = n => { let v = 1; for (let i = 2; i <= n; i++) v *= i; return v; };
+const rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const fmt = n => n.toLocaleString("en-US");
+
+function makeQuestion(kind, level, max) {
+  max = Math.min(7, Math.max(1, max));
+  if (level === "easy") max = Math.min(max, 5);
+
+  let n, m, k, expr, ans, explanation;
+
+  if (kind === "evaluate") {
+    n = rand(0, max);
+    expr = `${n}!`;
+    ans = fmt(fact(n));
+    explanation = n < 2 ? `${n}! = 1` : `${Array.from({ length: n }, (_, i) => n - i).join(" × ")} = ${ans}`;
+  } else if (kind === "add") {
+    n = rand(1, max);
+    m = rand(0, max);
+    expr = `${n}! + ${m}!`;
+    ans = fmt(fact(n) + fact(m));
+    explanation = `${fmt(fact(n))} + ${fmt(fact(m))} = ${ans}`;
+  } else if (kind === "subtract") {
+    n = rand(1, max);
+    m = rand(0, max);
+    if (fact(m) > fact(n)) [n, m] = [m, n];
+    expr = `${n}! − ${m}!`;
+    ans = fmt(fact(n) - fact(m));
+    explanation = `${fmt(fact(n))} − ${fmt(fact(m))} = ${ans}`;
+  } else if (kind === "multiply") {
+    n = rand(0, max);
+    m = rand(0, max);
+    expr = `${n}! × ${m}!`;
+    ans = fmt(fact(n) * fact(m));
+    explanation = `${fmt(fact(n))} × ${fmt(fact(m))} = ${ans}`;
+  } else if (kind === "divide") {
+    n = rand(1, max);
+    m = rand(0, n);
+    expr = `${n}! ÷ ${m}!`;
+    ans = fmt(fact(n) / fact(m));
+    explanation = `${fmt(fact(n))} ÷ ${fmt(fact(m))} = ${ans}`;
+  } else if (kind === "multi") {
+    const pattern = level === "easy" ? rand(0, 1) : rand(0, 3);
+    if (pattern === 0) {
+      n = rand(1, max); m = rand(1, max); k = rand(0, m);
+      expr = `${n}! + ${m}! ÷ ${k}!`;
+      ans = fmt(fact(n) + fact(m) / fact(k));
+      explanation = `${fmt(fact(n))} + (${fmt(fact(m))} ÷ ${fmt(fact(k))}) = ${ans}`;
+    } else if (pattern === 1) {
+      n = rand(1, max); m = rand(0, n); k = rand(0, max);
+      expr = `(${n}! − ${m}!) × ${k}!`;
+      ans = fmt((fact(n) - fact(m)) * fact(k));
+      explanation = `(${fmt(fact(n))} − ${fmt(fact(m))}) × ${fmt(fact(k))} = ${ans}`;
+    } else if (pattern === 2) {
+      n = rand(1, max); m = rand(1, max); k = rand(0, Math.min(max, n));
+      expr = `${n}! × ${m}! − ${k}!`;
+      ans = fmt(fact(n) * fact(m) - fact(k));
+      explanation = `(${fmt(fact(n))} × ${fmt(fact(m))}) − ${fmt(fact(k))} = ${ans}`;
+    } else {
+      n = rand(0, max); m = rand(0, max); k = rand(0, max);
+      expr = `${n}! + ${m}! × ${k}!`;
+      ans = fmt(fact(n) + fact(m) * fact(k));
+      explanation = `${fmt(fact(n))} + (${fmt(fact(m))} × ${fmt(fact(k))}) = ${ans}`;
+    }
+  } else if (kind === "expand") {
+    n = rand(2, max);
+    const count = level === "easy" ? n : rand(2, n);
+    expr = `${n}!`;
+    ans = Array.from({ length: count }, (_, i) => n - i).join(" × ") + (count < n ? ` × ${n - count}!` : "");
+    explanation = `${n}! = ${ans}`;
+  } else {
+    n = rand(3, max);
+    m = level === "easy" ? 1 : rand(1, Math.min(4, n - 1));
+    expr = `(${n}!) ÷ (${n - m}!)`;
+    const factors = Array.from({ length: m }, (_, i) => n - i);
+    ans = fmt(factors.reduce((a, b) => a * b, 1));
+    explanation = `${factors.join(" × ")} = ${ans}`;
+  }
+  return { expr, ans, explanation, kind };
+}
+
+function generate() {
+  const count = Math.max(1, Math.min(40, Number($("count").value) || 10));
+  $("count").value = count;
+  const sheetCount = Math.max(1, Math.min(30, Number($("sheetCount").value) || 1));
+  $("sheetCount").value = sheetCount;
+
+  const max = Number($("maxN").value);
+  const level = $("level").value;
+  const mode = $("mode").value;
+
+  let kinds;
+  if (mode === "mixed") {
+    if (level === "easy") kinds = ["evaluate", "add", "subtract", "multiply", "divide"];
+    else if (level === "medium") kinds = ["add", "subtract", "multiply", "divide", "simplify", "multi"];
+    else kinds = ["subtract", "divide", "simplify", "multi", "multi"];
+  } else {
+    kinds = [mode];
+  }
+
+  const globallySeen = new Set();
+  worksheets = [];
+
+  for (let page = 0; page < sheetCount; page++) {
+    const items = [], seen = new Set();
+    let tries = 0;
+    while (items.length < count && tries < count * sheetCount * 150) {
+      tries++;
+      const q = makeQuestion(kinds[rand(0, kinds.length - 1)], level, max);
+      if (!seen.has(q.expr) && !globallySeen.has(q.expr)) {
+        seen.add(q.expr);
+        globallySeen.add(q.expr);
+        items.push(q);
+      }
+    }
+    let fallback = 0;
+    while (items.length < count && fallback < count * 120) {
+      fallback++;
+      const q = makeQuestion(kinds[rand(0, kinds.length - 1)], level, max);
+      if (!seen.has(q.expr)) {
+        seen.add(q.expr);
+        items.push(q);
+      }
+    }
+    worksheets.push(items);
+  }
+  render();
+}
+
+function render() {
+  const levelNames = { easy: "ระดับง่าย", medium: "ระดับปานกลาง", hard: "ระดับท้าทาย" };
+  const levelText = levelNames[$("level").value];
+  const isWorkMode = $("layoutStyle").value === "work";
+  const subtitle = $("schoolName").value.trim() || "คณิตศาสตร์เพิ่มเติม • หลักการนับเบื้องต้น";
+
+  $("total").textContent = `${worksheets.length} แผ่น • ${$("count").value || 10} ข้อต่อแผ่น`;
+
+  $("sheets").innerHTML = worksheets.map((items, page) => `
+    <section class="sheet ${answersVisible ? "show-answers" : ""}">
+      <header class="sheet-banner">
+        <div class="banner-left">
+          <span class="subject-tag">ใบงานคณิตศาสตร์</span>
+          <h1>เรื่อง แฟกทอเรียล (Factorial)</h1>
+          <p class="sheet-subtitle">${escapeHtml(subtitle)}</p>
+        </div>
+        <div class="banner-right">
+          <div class="set-badge">ชุดที่ ${page + 1} / ${worksheets.length}</div>
+          <span class="level-badge">${levelText}</span>
+        </div>
+      </header>
+
+      <div class="student-bar">
+        <div class="info-box"><strong>ชื่อ–สกุล</strong><span class="dotted-line"></span></div>
+        <div class="info-box"><strong>ชั้น</strong><span class="dotted-line"></span><strong>เลขที่</strong><span class="dotted-line"></span></div>
+        <div class="info-box score-box">คะแนน ............ / ${items.length}</div>
+      </div>
+
+      <div class="instruction">
+        <span class="instruction-icon">✎</span>
+        <span><strong>คำชี้แจง:</strong> จงหาผลลัพธ์ของนิพจน์แฟกทอเรียลในแต่ละข้อต่อไปนี้ให้ถูกต้อง โดยคำนึงถึงลำดับการดำเนินการทางคณิตศาสตร์</span>
+      </div>
+
+      <div class="questions ${isWorkMode ? "work-mode" : ""}">
+        ${items.map((q, i) => `
+          <div class="q">
+            <div class="q-top">
+              <span class="num">${i + 1}</span>
+              <span class="expr">${q.expr}</span>
+            </div>
+            <div class="work-lines">
+              <div class="work-line">${answersVisible ? "วิธีคิด: " + q.explanation : ""}</div>
+            </div>
+            <div class="q-bottom">
+              <span class="ans-label">${answersVisible ? "เฉลย =" : "ตอบ"}</span>
+              <span class="blank">${answersVisible ? q.ans : ""}</span>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+
+      <footer class="sheet-footer">
+        <span>ฝึกคิดอย่างเป็นระบบ เข้าใจคณิตศาสตร์อย่างมีความหมาย</span>
+        <span class="formula-hint">บทนิยาม: 0! = 1 และ n! = n(n−1)(n−2)⋯1</span>
+      </footer>
+    </section>
+  `).join("");
+
+  $("toggle").textContent = answersVisible ? "✕ ซ่อนเฉลย" : "✓ แสดงเฉลย";
+}
+
+function escapeHtml(str) {
+  return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+}
+
+$("new").addEventListener("click", generate);
+$("toggle").addEventListener("click", () => { answersVisible = !answersVisible; render(); });
+$("pdf").addEventListener("click", () => window.print());
+
+$("image").addEventListener("click", async () => {
+  const overlay = $("saving");
+  overlay.style.display = "flex";
+  try {
+    await document.fonts.ready;
+    const sheets = document.querySelectorAll(".sheet");
+    for (let i = 0; i < sheets.length; i++) {
+      const canvas = await html2canvas(sheets[i], { scale: 2, backgroundColor: "#ffffff", useCORS: true });
+      const a = document.createElement("a");
+      a.href = canvas.toDataURL("image/jpeg", 0.96);
+      a.download = `${answersVisible ? "เฉลย" : "ใบงาน"}-แฟกทอเรียล-ชุดที่-${i + 1}.jpg`;
+      a.click();
+      await new Promise(r => setTimeout(r, 250));
+    }
+  } catch (e) {
+    alert("ไม่สามารถสร้างไฟล์ JPG ได้ กรุณาลองใหม่");
+    console.error(e);
+  } finally {
+    overlay.style.display = "none";
+  }
+});
+
+["mode", "count", "sheetCount", "maxN", "level"].forEach(id => $(id).addEventListener("change", generate));
+["layoutStyle", "schoolName"].forEach(id => $(id).addEventListener("input", render));
+
+$("level").addEventListener("change", () => {
+  $("levelHint").textContent = {
+    easy: "ง่าย: ใช้จำนวนไม่เกิน 5! และคำนวณทีละขั้นตอน",
+    medium: "ปานกลาง: ผสมการคำนวณพื้นฐานและโจทย์ 2 ขั้นตอน",
+    hard: "ยาก: เน้นโจทย์ผสมหลายขั้นตอนและการจัดรูปแฟกทอเรียล"
+  }[$("level").value];
+});
+
+document.querySelectorAll("[data-t]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.body.dataset.theme = btn.dataset.t;
+    document.querySelectorAll("[data-t]").forEach(x => x.classList.toggle("active", x === btn));
+  });
+});
+
+generate();
+</script>
+</body>
+</html>
